@@ -8,8 +8,6 @@ import 'package:url_launcher/url_launcher_string.dart';
 import 'package:lolisnatcher/src/data/constants.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/pages/settings/language_page.dart';
-import 'package:lolisnatcher/src/utils/clipboard.dart';
-import 'package:lolisnatcher/src/widgets/common/discord_button.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
 
 class AboutPage extends StatelessWidget {
@@ -24,10 +22,21 @@ class AboutPage extends StatelessWidget {
           children: [
             Container(
               margin: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-              child: Text(context.loc.settings.about.appDescription),
+              child: const Text(Constants.forkNotice, style: TextStyle(fontWeight: FontWeight.bold)),
             ),
             SettingsButton(
-              name: context.loc.settings.about.appOnGitHub,
+              name: 'Report a problem with this fork',
+              icon: const Icon(Icons.bug_report_outlined),
+              trailingIcon: const Icon(Icons.exit_to_app),
+              action: () {
+                launchUrlString(
+                  Constants.forkIssuesURL,
+                  mode: LaunchMode.externalApplication,
+                );
+              },
+            ),
+            SettingsButton(
+              name: 'This fork on GitHub',
               icon: const Icon(Icons.public),
               trailingIcon: const Icon(Icons.exit_to_app),
               action: () {
@@ -37,21 +46,14 @@ class AboutPage extends StatelessWidget {
                 );
               },
             ),
-            DiscordButton(overrideText: context.loc.visitOurDiscord),
             SettingsButton(
-              name: '${context.loc.settings.about.contact}: ${Constants.email}',
-              icon: const Icon(Icons.email),
+              name: 'Original LoliSnatcher on GitHub',
+              icon: const Icon(Icons.public),
               trailingIcon: const Icon(Icons.exit_to_app),
               action: () {
                 launchUrlString(
-                  'mailto:${Constants.email}',
+                  Constants.upstreamURL,
                   mode: LaunchMode.externalApplication,
-                );
-              },
-              onLongPress: () {
-                ClipboardUtils.copyTextToClipboard(
-                  Constants.email,
-                  subtitle: context.loc.settings.about.emailCopied,
                 );
               },
             ),
@@ -131,7 +133,7 @@ class AboutPage extends StatelessWidget {
               trailingIcon: const Icon(Icons.exit_to_app),
               action: () {
                 launchUrlString(
-                  'https://github.com/NO-ob/LoliSnatcher_Droid/releases',
+                  '${Constants.githubURL}/releases',
                   mode: LaunchMode.externalApplication,
                 );
               },

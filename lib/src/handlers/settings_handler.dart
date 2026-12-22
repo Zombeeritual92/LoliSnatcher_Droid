@@ -2490,7 +2490,7 @@ class SettingsHandler {
       );
     }
 
-    unawaited(checkUpdate(withMessage: false));
+    // no automatic update check in this unofficial fork: the official update feed would point users to the official app
     await AiTagFilter.instance.init();
     unawaited(LiveWallpaperHandler.refreshOnLaunchIfNeeded());
 

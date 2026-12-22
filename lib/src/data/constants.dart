@@ -11,7 +11,17 @@ class Constants {
 
   static const String discordURL = 'https://discord.gg/r9E4HDx9dz';
 
-  static const String githubURL = 'https://github.com/NO-ob/LoliSnatcher_Droid';
+  // Unofficial fork: support links point here, not to the LoliSnatcher developers
+  static const String githubURL = 'https://github.com/Zombeeritual92/LoliSnatcher_Droid';
+
+  static const String forkIssuesURL = '$githubURL/issues';
+
+  static const String forkNotice =
+      'This is an unofficial fork of LoliSnatcher with a live wallpaper and other extras. '
+      'The LoliSnatcher developers are not involved with it and cannot help with it, '
+      "so please report problems on the fork's GitHub page instead of contacting them.";
+
+  static const String upstreamURL = 'https://github.com/NO-ob/LoliSnatcher_Droid';
 
   static const String wikiURL = 'https://github.com/NO-ob/LoliSnatcher_Droid/wiki';
 
@@ -55,10 +65,9 @@ class Constants {
     githubURL: 'https://github.com/NO-ob/LoliSnatcher_Droid/releases/latest',
     // TODO add separate changelog for store version, where we won't mention any of the boorus
     changelog: '''
-If you encounter any issues or have suggestions, please post them on GitHub Issues or on our Discord server.
+$forkNotice
 
-
-[WE NEED YOUR HELP]: We are looking for volunteers to help translate the app into other languages. For details, visit our GitHub page or ask on our Discord server.
+Below is the changelog of the LoliSnatcher version this fork is based on.
 
 
 A minor update with new languages and some fixes while we work on a big update.

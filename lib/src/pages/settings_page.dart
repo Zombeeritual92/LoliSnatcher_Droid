@@ -30,7 +30,6 @@ import 'package:lolisnatcher/src/pages/settings/theme_page.dart';
 import 'package:lolisnatcher/src/pages/settings/user_interface_page.dart';
 import 'package:lolisnatcher/src/pages/settings/video_page.dart';
 import 'package:lolisnatcher/src/utils/logger.dart';
-import 'package:lolisnatcher/src/widgets/common/discord_button.dart';
 import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 import 'package:lolisnatcher/src/widgets/common/mascot_image.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
@@ -161,7 +160,6 @@ class SettingsPage extends StatelessWidget {
                       },
                 page: settingsHandler.dbEnabled ? () => const LoliSyncPage() : null,
               ),
-              const DiscordButton(),
               SettingsButton(
                 name: context.loc.settings.about.title,
                 icon: const Icon(Icons.info_outline),
@@ -170,8 +168,12 @@ class SettingsPage extends StatelessWidget {
               SettingsButton(
                 name: context.loc.settings.checkForUpdates.title,
                 icon: const Icon(Icons.update),
+                // unofficial fork: the official update feed would offer the official app
                 action: () {
-                  settingsHandler.checkUpdate(withMessage: true);
+                  launchUrlString(
+                    '${Constants.githubURL}/releases',
+                    mode: LaunchMode.externalApplication,
+                  );
                 },
               ),
               if (Logger.viewController != null)

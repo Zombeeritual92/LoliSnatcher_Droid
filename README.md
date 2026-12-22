@@ -1,14 +1,15 @@
 <div align="center">
   <img src="assets/images/app_icon.png" width="128" height="128" alt="LoliSnatcher Logo">
-  <h1>LoliSnatcher</h1>
-  <p><em>Client for booru imageboards. View images and videos, do batch downloads from many booru sites with extensive customization</em></p>
+  <h1>LoliSnatcher WP</h1>
+  <p><em>An unofficial fork of <a href="https://github.com/NO-ob/LoliSnatcher_Droid">LoliSnatcher</a> with a live wallpaper and a few extras</em></p>
 
-  [![GitHub Release](https://img.shields.io/github/v/release/NO-ob/LoliSnatcher_Droid)](https://github.com/NO-ob/LoliSnatcher_Droid/releases)
-  [![GitHub Downloads](https://img.shields.io/github/downloads/NO-ob/LoliSnatcher_Droid/total)](https://github.com/NO-ob/LoliSnatcher_Droid/releases)
-  [![Google Play](https://img.shields.io/badge/Google%20Play-Download-green?logo=google-play)](https://play.google.com/store/apps/details?id=com.noaisu.play.losn)
-  [![Discord](https://img.shields.io/badge/Discord-Join-blue?logo=discord&logoColor=white)](https://discord.gg/yD47ANdEXW)
   [![License](https://img.shields.io/github/license/NO-ob/LoliSnatcher_Droid)](https://www.gnu.org/licenses/agpl-3.0.html)
 </div>
+
+> [!IMPORTANT]
+> The LoliSnatcher developers are not involved with this fork and can't help with it. Please don't contact them,
+> their Discord or their issue tracker about this build. Report problems in this fork's
+> [Issues](https://github.com/Zombeeritual92/LoliSnatcher_Droid/issues) instead.
 
 ## About this fork
 
@@ -28,6 +29,7 @@ Everything else is upstream LoliSnatcher, and all credit for the app goes to its
 - Captcha prompts back off for 90 seconds after you close one, and favouriting no longer asks for a captcha just to refresh tags
 - Booru URLs are matched regardless of capitalisation, which fixes a case where every page load got a 403
 - API keys, user IDs and cookies are masked in the app's log files
+- The Discord button, contact email and update check are removed, and the app's support links point to this fork
 - Lucoa loading animation and launcher icon
 
 **Optional AI filter (separate build)**
