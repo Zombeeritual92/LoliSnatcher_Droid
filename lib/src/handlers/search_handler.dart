@@ -1264,14 +1264,21 @@ class SearchTab {
           return item.isFavourite.value;
         }
 
+        // Only pop up a captcha when the file itself is unknown. Missing tags alone aren't worth one:
+        // post pages can be behind Cloudflare, and favouriting several posts used to chain captchas.
+        final bool needsFile = item.mediaType.value.isNeedToLoadItem;
         final res = await booruHandler.loadItem(
           item: item,
-          withCapcthaCheck: true,
+          withCapcthaCheck: needsFile,
         );
-        if (res.failed ||
-            res.item == null ||
-            res.item!.tagsList.isEmpty ||
-            res.item!.mediaType.value.isNeedToLoadItem) {
+        final bool refreshed =
+            !res.failed &&
+            res.item != null &&
+            res.item!.tagsList.isNotEmpty &&
+            !res.item!.mediaType.value.isNeedToLoadItem;
+        // favourite anyway if only the tag refresh failed (it used to be silently dropped, so the next tap
+        // triggered yet another captcha)
+        if (!refreshed && needsFile) {
           return item.isFavourite.value;
         }
       }

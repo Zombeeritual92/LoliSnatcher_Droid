@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:lolisnatcher/src/data/booru_item.dart';
@@ -345,7 +346,12 @@ class _MediaLoadingState extends State<MediaLoading> {
     } else {
       if (settingsHandler.loadingGif) {
         children = [
-          const Center(child: Image(image: AssetImage('assets/images/loading.gif'))),
+          // Lucoa for the LoliSnatcher WP (debug / profile) builds, Kanna for release - matches the launcher icon
+          const Center(
+            child: Image(
+              image: AssetImage(kReleaseMode ? 'assets/images/loading.gif' : 'assets/images/loading_lucoa.gif'),
+            ),
+          ),
           const SizedBox(height: 30),
           LoadingText(
             text: percentDoneText,

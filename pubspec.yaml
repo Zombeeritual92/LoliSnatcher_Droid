@@ -139,3 +139,5 @@ flutter:
     - assets/images/app_icon.png
     - assets/images/drawer_icon.png
     - assets/images/loading.gif
+    - assets/images/loading_lucoa.gif
+    - assets/ai/clip_prompts.json

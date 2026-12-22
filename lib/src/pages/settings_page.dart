@@ -7,8 +7,11 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:lolisnatcher/src/data/constants.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
+import 'package:lolisnatcher/src/handlers/live_wallpaper_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/pages/about_page.dart';
+import 'package:lolisnatcher/src/pages/settings/ai_tag_filter_page.dart';
 import 'package:lolisnatcher/src/pages/loli_sync_page.dart';
 import 'package:lolisnatcher/src/pages/settings/backup_restore_page.dart';
 import 'package:lolisnatcher/src/pages/settings/booru_page.dart';
@@ -16,6 +19,7 @@ import 'package:lolisnatcher/src/pages/settings/database_page.dart';
 import 'package:lolisnatcher/src/pages/settings/debug_page.dart';
 import 'package:lolisnatcher/src/pages/settings/gallery_page.dart';
 import 'package:lolisnatcher/src/pages/settings/language_page.dart';
+import 'package:lolisnatcher/src/pages/settings/live_wallpaper_page.dart';
 import 'package:lolisnatcher/src/pages/settings/logger_page.dart';
 import 'package:lolisnatcher/src/pages/settings/network_page.dart';
 import 'package:lolisnatcher/src/pages/settings/performance_page.dart';
@@ -82,6 +86,18 @@ class SettingsPage extends StatelessWidget {
                 icon: const Icon(Icons.video_settings),
                 page: () => const VideoSettingsPage(),
               ),
+              if (LiveWallpaperHandler.isSupported)
+                SettingsButton(
+                  name: 'Live wallpaper',
+                  icon: const Icon(Icons.wallpaper),
+                  page: () => const LiveWallpaperPage(),
+                ),
+              if (AiTagFilter.isSupported)
+                SettingsButton(
+                  name: 'AI tag filter',
+                  icon: const Icon(Icons.auto_awesome),
+                  page: () => const AiTagFilterPage(),
+                ),
               SettingsButton(
                 name: context.loc.settings.cache.title,
                 icon: const Icon(Icons.sd_storage_sharp),

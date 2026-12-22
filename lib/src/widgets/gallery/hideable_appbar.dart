@@ -19,6 +19,7 @@ import 'package:lolisnatcher/src/data/booru_item.dart';
 import 'package:lolisnatcher/src/data/settings/gallery_button.dart';
 import 'package:lolisnatcher/src/data/tag.dart';
 import 'package:lolisnatcher/src/data/tag_type.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
 import 'package:lolisnatcher/src/handlers/database_handler.dart';
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
@@ -37,6 +38,7 @@ import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 import 'package:lolisnatcher/src/widgets/common/loli_dropdown.dart';
 import 'package:lolisnatcher/src/widgets/common/restartable_progress_indicator.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
+import 'package:lolisnatcher/src/widgets/gallery/ai_flag_sheet.dart';
 import 'package:lolisnatcher/src/widgets/gallery/image_search_dialog.dart';
 import 'package:lolisnatcher/src/widgets/gallery/snatched_status_icon.dart';
 import 'package:lolisnatcher/src/widgets/gallery/toolbar_action.dart';
@@ -92,6 +94,7 @@ class _HideableAppBarState extends State<HideableAppBar> {
   bool autoScroll = false;
   Timer? autoScrollTimer;
   TimedProgressController? autoScrollProgressController;
+  bool aiFlagging = false;
 
   void setScrollTimer() {
     autoScrollProgressController?.restart();
@@ -201,6 +204,9 @@ class _HideableAppBarState extends State<HideableAppBar> {
           return isVideo && Platform.isAndroid;
         case .imageSearch:
           return isImage;
+        case .aiFlag:
+          final booruType = widget.tab.booruHandler.booru.type;
+          return AiTagFilter.instance.canFlag && booruType?.isFavourites != true && booruType?.isDownloads != true;
 
         //
 
@@ -437,6 +443,12 @@ class _HideableAppBarState extends State<HideableAppBar> {
       case .imageSearch:
         icon = Icons.image_search_rounded;
         break;
+      case .aiFlag:
+        final flagged = AiTagFilter.instance.isFlagged(item);
+        icon = AiTagFilter.isBuiltIn
+            ? (flagged ? Icons.flag : Icons.outlined_flag)
+            : (flagged ? Icons.visibility : Icons.visibility_off);
+        break;
     }
     return Icon(icon);
   }
@@ -515,6 +527,14 @@ class _HideableAppBarState extends State<HideableAppBar> {
             indicatorStyle: IndicatorStyle.circular,
             valueColor: Theme.of(context).progressIndicatorTheme.color?.withValues(alpha: 0.66),
             minHeight: 4,
+          );
+        }
+        break;
+      case .aiFlag:
+        if (aiFlagging) {
+          return const Padding(
+            padding: EdgeInsets.all(6),
+            child: CircularProgressIndicator(strokeWidth: 2),
           );
         }
         break;
@@ -656,6 +676,75 @@ class _HideableAppBarState extends State<HideableAppBar> {
           context,
           item.fileURL,
         );
+      case .aiFlag:
+        return () async => aiFlagAction(item, showSheet: true);
+    }
+  }
+
+  /// Flags [item] for the AI filter: hides it for good and (with [showSheet]) offers to block its tags.
+  Future<void> aiFlagAction(BooruItem item, {required bool showSheet}) async {
+    if (aiFlagging) return;
+    final filter = AiTagFilter.instance;
+    if (filter.isFlagged(item)) {
+      await filter.unflag(item);
+      if (mounted) {
+        setState(() {});
+        FlashElements.showSnackbar(
+          context: context,
+          title: const Text(AiTagFilter.isBuiltIn ? 'Unflagged' : 'Unhidden'),
+          sideColor: Colors.grey,
+          leadingIcon: Icons.outlined_flag,
+        );
+      }
+      return;
+    }
+
+    setState(() => aiFlagging = true);
+    Map<String, double>? scores;
+    try {
+      scores = await filter.flag(item, widget.tab.booruHandler.booru);
+    } finally {
+      if (mounted) setState(() => aiFlagging = false);
+    }
+    if (!mounted) return;
+
+    if (showSheet && filter.flagTeachesAi) {
+      final undo = await showAiFlagSheet(context, item, scores);
+      if (undo) {
+        await filter.unflag(item);
+        if (mounted) setState(() {});
+        return;
+      }
+    } else {
+      await ServiceHandler.vibrate();
+      if (mounted && showSheet) {
+        // no AI: plain hide, tap the button again on this post to undo
+        FlashElements.showSnackbar(
+          context: context,
+          title: const Text('Post hidden'),
+          content: const Text('Tap the button again on it to unhide, or manage hidden posts in Settings > Filters'),
+          sideColor: Colors.orange,
+          leadingIcon: Icons.visibility_off,
+          duration: const Duration(seconds: 2),
+        );
+      }
+    }
+    if (!mounted) return;
+
+    // move on: drop it from the results if hidden posts are removed, otherwise skip past it
+    if (settingsHandler.filterHated) {
+      widget.tab.booruHandler.filterFetched();
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.tab.booruHandler.filteredFetched.isEmpty) return;
+        final index = min(page.value, widget.tab.booruHandler.filteredFetched.length - 1);
+        viewerHandler.setCurrent(widget.tab.booruHandler.filteredFetched[index]);
+      });
+    } else {
+      setState(() {});
+      unawaited(
+        widget.pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
+      );
     }
   }
 
@@ -734,6 +823,13 @@ class _HideableAppBarState extends State<HideableAppBar> {
             },
           );
         };
+
+      case .aiFlag:
+        // quick flag: no sheet, just hide and move on
+        return () async => aiFlagAction(
+          widget.tab.booruHandler.filteredFetched[page.value],
+          showSheet: false,
+        );
 
       //
 

@@ -10,6 +10,41 @@
   [![License](https://img.shields.io/github/license/NO-ob/LoliSnatcher_Droid)](https://www.gnu.org/licenses/agpl-3.0.html)
 </div>
 
+## About this fork
+
+An unofficial fork of LoliSnatcher that adds a live wallpaper and a few extras. It installs as its own app
+(`com.noaisu.loliSnatcher.wallpaper`, shown as "LoliSnatcher WP"), so it can sit next to the official app without touching its data.
+Everything else is upstream LoliSnatcher, and all credit for the app goes to its developers.
+
+**Live wallpaper**
+- Rotates images from any of your boorus, from a search or from your favourites
+- Blur, tint, saturation, parallax and pan & zoom, with options for fitting images that don't match your screen's shape
+- Changes on a timer or when the screen turns on. Double tap the home screen or use the Quick Settings tile for the next image
+- Your hidden tags and filters still apply
+
+**Other changes**
+- Hide posts without opening them: long-press to select, then "Hide selected" in the side drawer. There's also a hide button for the viewer toolbar. Hidden posts can be brought back in the filter settings
+- A page the site refuses while you scroll (403 / 429 / 503) gets retried once instead of being skipped
+- Captcha prompts back off for 90 seconds after you close one, and favouriting no longer asks for a captcha just to refresh tags
+- Booru URLs are matched regardless of capitalisation, which fixes a case where every page load got a 403
+- API keys, user IDs and cookies are masked in the app's log files
+- Lucoa loading animation and launcher icon
+
+**Optional AI filter (separate build)**
+
+There is also an AI build. It can tag images that have missing or stripped tags and spot real photos or edits, then hide them using your filters.
+It works, but it was mostly made for testing. The models are a separate download (about 360 MB for the tagger and 85 MB for the
+photo check), and scanning every image is heavy on battery and data. The normal build contains no AI code at all.
+Models used: [wd-vit-tagger-v3](https://huggingface.co/SmilingWolf/wd-vit-tagger-v3) (Apache 2.0) and
+[CLIP ViT-B/32](https://huggingface.co/Xenova/clip-vit-base-patch32) (MIT).
+
+**Building**
+```
+flutter build apk                            # normal build
+flutter build apk --dart-define=LS_AI=true   # with the optional AI filter
+```
+`scripts/build_wp.ps1` builds both as profile APKs into `build/wp/`.
+
 ## Screenshots
 
 <table>

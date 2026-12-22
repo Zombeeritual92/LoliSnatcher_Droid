@@ -36,7 +36,9 @@ import 'package:lolisnatcher/src/data/settings/video_cache_mode.dart';
 import 'package:lolisnatcher/src/data/tag.dart';
 import 'package:lolisnatcher/src/data/theme_item.dart';
 import 'package:lolisnatcher/src/data/update_info.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
 import 'package:lolisnatcher/src/handlers/database_handler.dart';
+import 'package:lolisnatcher/src/handlers/live_wallpaper_handler.dart';
 import 'package:lolisnatcher/src/handlers/navigation_handler.dart';
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/secure_storage_handler.dart';
@@ -2489,6 +2491,8 @@ class SettingsHandler {
     }
 
     unawaited(checkUpdate(withMessage: false));
+    await AiTagFilter.instance.init();
+    unawaited(LiveWallpaperHandler.refreshOnLaunchIfNeeded());
 
     isPostInit.value = true;
     postInitMessage.value = '';

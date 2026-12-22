@@ -4,6 +4,9 @@ import 'package:get/get.dart' hide FirstWhereOrNullExt;
 
 import 'package:lolisnatcher/gen/strings.g.dart';
 import 'package:lolisnatcher/src/data/booru.dart';
+import 'package:lolisnatcher/src/data/booru_item.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
+import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 import 'package:lolisnatcher/src/pages/snatcher_page.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
@@ -63,6 +66,7 @@ class DDSelectionActions extends StatelessWidget {
                 icon: const Icon(Icons.favorite_border),
                 action: controller.unfavouriteSelected,
               ),
+            ..._aiFlagButtons(context, selected.cast<BooruItem>()),
             SettingsButton(
               name: context.loc.settings.downloads.clearSelected,
               icon: const Icon(Icons.delete_forever),
@@ -84,6 +88,58 @@ class DDSelectionActions extends StatelessWidget {
         );
       }
     });
+  }
+}
+
+extension on DDSelectionActions {
+  /// "Flag selected for AI filter": hides the picked posts for good and teaches the filter what they look like.
+  List<Widget> _aiFlagButtons(BuildContext context, List<BooruItem> selected) {
+    final filter = AiTagFilter.instance;
+    final searchHandler = controller.searchHandler;
+    final booru = searchHandler.currentBooruOrNull;
+    if (!filter.canFlag || booru == null || booru.type?.isFavourites == true || booru.type?.isDownloads == true) {
+      return const [];
+    }
+    final flaggedCount = selected.where(filter.isFlagged).length;
+    // with an AI model it's "flagging" (hide + learn), otherwise plain hiding
+    final ai = filter.flagTeachesAi;
+    return [
+      if (flaggedCount < selected.length)
+        SettingsButton(
+          name: '${ai ? 'Flag selected for AI filter' : 'Hide selected'} '
+              '(${(selected.length - flaggedCount).toFormattedString()})',
+          icon: Icon(ai ? Icons.flag : Icons.visibility_off, color: Theme.of(context).colorScheme.error),
+          action: () async {
+            final items = [...selected];
+            final added = await filter.flagAll(items, booru);
+            searchHandler.currentTabOrNull?.selected.clear();
+            searchHandler.filterCurrentFetched();
+            toggleDrawer();
+            final removed = controller.settingsHandler.filterHated;
+            FlashElements.showSnackbar(
+              title: Text('${ai ? 'Flagged' : 'Hid'} $added post${added == 1 ? '' : 's'}'),
+              content: Text(
+                [
+                  if (ai) 'The AI also learns their look to catch similar posts.',
+                  if (!removed) 'They show as hidden posts - turn on "Remove hidden" in Filters to drop them entirely.',
+                  'Undo from the drawer (select them again) or Settings > Filters.',
+                ].join(' '),
+              ),
+              sideColor: Colors.orange,
+              leadingIcon: ai ? Icons.flag : Icons.visibility_off,
+            );
+          },
+        ),
+      if (flaggedCount > 0)
+        SettingsButton(
+          name: '${ai ? 'Unflag' : 'Unhide'} selected ($flaggedCount)',
+          icon: const Icon(Icons.outlined_flag),
+          action: () async {
+            await filter.unflagAll([...selected]);
+            searchHandler.filterCurrentFetched();
+          },
+        ),
+    ];
   }
 }
 

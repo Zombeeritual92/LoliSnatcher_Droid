@@ -247,6 +247,12 @@ class Tools {
 
     final String host = uri.host;
 
+    // don't reopen the captcha screen right after the user closed it for this site (back-to-back captchas)
+    final DateTime? lastClosed = _captchaClosedAt[host];
+    if (lastClosed != null && DateTime.now().difference(lastClosed) < _captchaCooldown) {
+      return false;
+    }
+
     final bool hasCaptchaContent = hasCaptchaStrings(host, response?.data.toString() ?? '');
 
     if (PlatformExt.hasWebviewSupport &&
@@ -332,10 +338,14 @@ class Tools {
         ),
       );
       captchaScreenActive = false;
+      _captchaClosedAt[host] = DateTime.now();
       return true;
     }
     return false;
   }
+
+  static const Duration _captchaCooldown = Duration(seconds: 90);
+  static final Map<String, DateTime> _captchaClosedAt = {};
 
   static Future<String> getCookies(String uri) async {
     String cookieString = '';

@@ -44,6 +44,9 @@ if (project.hasProperty("dart-defines")) {
         }
 }
 println("LS_IS_STORE=${dartEnvVars["LS_IS_STORE"]}")
+// Lite by default. --dart-define=LS_AI=true adds the optional AI filter and the ONNX Runtime engine (~14 MB)
+val withAi = dartEnvVars["LS_AI"] == "true"
+println("LS_AI=$withAi")
 val packageName = if (dartEnvVars["LS_IS_STORE"] == "true") {
     "com.noaisu.play.losn"
 } else {
@@ -69,7 +72,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.srcDirs("src/main/kotlin")
+            java.srcDirs("src/main/kotlin", if (withAi) "src/ai/kotlin" else "src/lite/kotlin")
         }
     }
 
@@ -80,6 +83,8 @@ android {
         versionCode = flutterVersionCode.toInt()
         versionName = flutterVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // launcher label of the debug / profile (WP) builds
+        manifestPlaceholders["wpLabel"] = if (withAi) "LoliSnatcher WP+AI" else "LoliSnatcher WP"
     }
 
     signingConfigs {
@@ -99,6 +104,18 @@ android {
         }
 
         debug {
+            // install side by side with the official LoliSnatcher app
+            applicationIdSuffix = ".wallpaper"
+            signingConfig = if (keystoreProperties["storeFile"] != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
+
+        // optimised (AOT) build for battery/perf testing, same app id + signing as debug
+        maybeCreate("profile").apply {
+            applicationIdSuffix = ".wallpaper"
             signingConfig = if (keystoreProperties["storeFile"] != null) {
                 signingConfigs.getByName("release")
             } else {
@@ -113,6 +130,13 @@ android {
             // possibly increases install and startup time
             // not used on play store builds
             useLegacyPackaging = dartEnvVars["LS_IS_STORE"] != "true"
+            // AI tag filter engine: 64-bit ARM only (~14 MB instead of ~44 MB for all ABIs).
+            // Other devices just see the filter as unsupported, see AiTagger.isSupported
+            excludes += listOf(
+                "lib/armeabi-v7a/libonnxruntime*.so",
+                "lib/x86/libonnxruntime*.so",
+                "lib/x86_64/libonnxruntime*.so",
+            )
         }
     }
 
@@ -143,4 +167,8 @@ flutter {
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0")
     implementation("androidx.documentfile:documentfile:1.0.1")
+    // optional AI tag filter (models themselves are downloaded on demand), left out of lite builds
+    if (withAi) {
+        implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    }
 }

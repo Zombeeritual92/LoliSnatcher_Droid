@@ -1,4 +1,5 @@
 import 'package:lolisnatcher/gen/strings.g.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
 
 /// Enum representing the available gallery toolbar buttons.
 enum GalleryButton {
@@ -13,6 +14,7 @@ enum GalleryButton {
   toggleQuality,
   externalPlayer,
   imageSearch,
+  aiFlag,
   ;
 
   /// Returns the string value used for JSON serialization.
@@ -25,6 +27,8 @@ enum GalleryButton {
         return 'external_player';
       case GalleryButton.imageSearch:
         return 'image_search';
+      case GalleryButton.aiFlag:
+        return 'ai_flag';
       default:
         return name;
     }
@@ -55,6 +59,8 @@ enum GalleryButton {
         return GalleryButton.externalPlayer;
       case 'image_search':
         return GalleryButton.imageSearch;
+      case 'ai_flag':
+        return GalleryButton.aiFlag;
       default:
         return null;
     }
@@ -77,6 +83,7 @@ enum GalleryButton {
   bool get isToggleQuality => this == GalleryButton.toggleQuality;
   bool get isExternalPlayer => this == GalleryButton.externalPlayer;
   bool get isImageSearch => this == GalleryButton.imageSearch;
+  bool get isAiFlag => this == GalleryButton.aiFlag;
 
   /// Returns the localized display name for this button.
   String get locName {
@@ -103,6 +110,8 @@ enum GalleryButton {
         return loc.galleryButtons.externalPlayer;
       case GalleryButton.imageSearch:
         return loc.galleryButtons.imageSearch;
+      case GalleryButton.aiFlag:
+        return AiTagFilter.isBuiltIn ? 'Flag for AI filter' : 'Hide post';
     }
   }
 }

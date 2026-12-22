@@ -474,9 +474,9 @@ class _BooruEditState extends State<BooruEdit> {
       case BooruType.Autodetect:
       case BooruType.Gelbooru:
       case BooruType.GelbooruAlike:
-        if (booruURLController.text.contains('gelbooru.com')) {
+        if (booruURLController.text.toLowerCase().contains('gelbooru.com')) {
           return GelbooruHandler.credentialsWarningText;
-        } else if (booruURLController.text.contains('rule34.xxx')) {
+        } else if (booruURLController.text.toLowerCase().contains('rule34.xxx')) {
           return GelbooruAlikesHandler.r34xxxCredentialsWarningText;
         }
         break;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_wallpaper_label">LoliSnatcher</string>
+    <string name="live_wallpaper_description">Rotating images from your LoliSnatcher boorus with blur, tint, parallax and pan &amp; zoom effects. Double tap the home screen for the next image.</string>
+    <string name="live_wallpaper_tile_label">Next wallpaper</string>
+</resources>

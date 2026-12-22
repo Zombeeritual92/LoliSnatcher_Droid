@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +8,7 @@ import 'package:lolisnatcher/src/data/settings/image_quality.dart';
 import 'package:lolisnatcher/src/data/settings/scroll_direction.dart';
 import 'package:lolisnatcher/src/data/settings/share_action.dart';
 import 'package:lolisnatcher/src/data/settings/vertical_position.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
@@ -461,6 +463,7 @@ class _GalleryPageState extends State<GalleryPage> {
                                           .toggleQuality => Icons.high_quality,
                                           .externalPlayer => Icons.exit_to_app,
                                           .imageSearch => Icons.image_search_rounded,
+                                          .aiFlag => AiTagFilter.isBuiltIn ? Icons.outlined_flag : Icons.visibility_off,
                                         },
                                       ),
                                       ReorderableDragStartListener(
@@ -660,7 +663,13 @@ class _GalleryPageState extends State<GalleryPage> {
                     loadingGif = newValue;
                   });
                 },
-                title: context.loc.settings.viewer.kannaLoadingGif,
+                // LoliSnatcher WP (debug / profile) builds show Lucoa instead, see media_loading.dart
+                title: kReleaseMode
+                    ? context.loc.settings.viewer.kannaLoadingGif
+                    : context.loc.settings.viewer.kannaLoadingGif
+                          .replaceAll('Kanna', 'Lucoa')
+                          .replaceAll('カンナ', 'ルコア')
+                          .replaceAll('康娜', '露科亚'),
               ),
             ],
           ),

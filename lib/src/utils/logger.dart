@@ -320,8 +320,24 @@ class _DailyFileLogger {
     return trimmed.substring(1).split('').every((character) => character == '─');
   }
 
+  // Credentials never go to the log file: API keys / user ids / tokens in URLs, cookies and auth headers.
+  static final _secretParam = RegExp(
+    r'((?:api_key|apikey|user_id|login|password|password_hash|token|access_token|auth)=)[^&\s"\x27]+',
+    caseSensitive: false,
+  );
+  static final _secretHeader = RegExp(
+    r'''(["\x27]?(?:Cookie|Set-Cookie|Authorization|Hydrus-Client-API-Access-Key|x-rails-token)["\x27]?\s*:\s*["\x27]?)[^"\x27\n]+''',
+    caseSensitive: false,
+  );
+  static final _secretCookie = RegExp(r'((?:cf_clearance|PHPSESSID|session|pass_hash)=)[^;\s"\x27]+', caseSensitive: false);
+
+  static String _maskSecrets(String text) => text
+      .replaceAllMapped(_secretHeader, (m) => '${m[1]}***')
+      .replaceAllMapped(_secretParam, (m) => '${m[1]}***')
+      .replaceAllMapped(_secretCookie, (m) => '${m[1]}***');
+
   void write(String message, {String source = 'app'}) {
-    final cleanMessage = message.replaceAll(_ansiEscape, '').trimRight();
+    final cleanMessage = _maskSecrets(message.replaceAll(_ansiEscape, '').trimRight());
     if (cleanMessage.isEmpty || (source == 'logcat' && _isDuplicateLogcat(cleanMessage))) {
       return;
     }

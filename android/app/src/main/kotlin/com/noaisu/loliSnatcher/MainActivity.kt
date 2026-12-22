@@ -29,6 +29,8 @@ import androidx.annotation.NonNull
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
+import com.noaisu.loliSnatcher.aitagger.AiTaggerChannel
+import com.noaisu.loliSnatcher.wallpaper.WallpaperChannel
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -494,6 +496,9 @@ class MainActivity: FlutterFragmentActivity() {
                 volumeSink = null
             }
         })
+
+        WallpaperChannel.register(flutterEngine, this)
+        AiTaggerChannel.register(flutterEngine, this)
     }
 
     private fun requestDirectoryAccess() {

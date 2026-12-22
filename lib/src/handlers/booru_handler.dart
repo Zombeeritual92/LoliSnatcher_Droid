@@ -18,6 +18,7 @@ import 'package:lolisnatcher/src/data/response_error.dart';
 import 'package:lolisnatcher/src/data/tag.dart';
 import 'package:lolisnatcher/src/data/tag_suggestion.dart';
 import 'package:lolisnatcher/src/data/tag_type.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/tag_handler.dart';
 import 'package:lolisnatcher/src/utils/content_policy.dart';
@@ -60,12 +61,21 @@ abstract class BooruHandler {
     final bool filterFavourites = settingsHandler.filterFavourites && booru.type?.isFavourites != true;
     final bool filterSnatched = settingsHandler.filterSnatched && booru.type?.isDownloads != true;
 
+    // optional AI tagging for posts with stripped tags: applies cached results now, scans the rest
+    // in the background and filters again when they're done
+    AiTagFilter.instance.prepare(fetched, booru, filterFetched);
+
     for (final item in fetched) {
       if (!ContentPolicy.isItemAllowed(booru, item)) {
         continue;
       }
 
       if (settingsHandler.filterHated && item.isHidden) {
+        continue;
+      }
+
+      // optional: hide barely tagged posts on chosen boorus (AI tag filter page)
+      if (AiTagFilter.instance.hidesAsUntagged(booru, item)) {
         continue;
       }
 
@@ -178,9 +188,9 @@ abstract class BooruHandler {
 
     Response response;
     try {
-      response = await fetchSearch(uri, tags, withCaptchaCheck: withCaptchaCheck);
+      response = await _fetchSearchWithRetry(uri, tags, withCaptchaCheck: withCaptchaCheck);
       if (response.statusCode == 200) {
-        if (response.requestOptions.uri.toString().contains('rule34.xxx') &&
+        if (response.requestOptions.uri.toString().toLowerCase().contains('rule34.xxx') &&
             response.data is String &&
             (response.data as String).contains('Missing authentication') == true) {
           throw Exception(
@@ -224,7 +234,7 @@ abstract class BooruHandler {
             // add a message to direct user to set his user ID and api key
             errorString +=
                 '\n<p><b>You may need to add your User ID and API key. Go to <a href="/settings/booru">[Settings > Booru & Search]</a> to update the booru config. Note: Anonymous access is NOT allowed.</b></p>';
-          } else if (e.requestOptions.uri.toString().contains('rule34.xxx')) {
+          } else if (e.requestOptions.uri.toString().toLowerCase().contains('rule34.xxx')) {
             errorString +=
                 '\n<p><b>You may need to add your User ID and API key. Go to <a href="/settings/booru">[Settings > Booru & Search]</a> to update the booru config. Note: Anonymous access is NOT allowed.</b></p>';
           }
@@ -234,6 +244,31 @@ abstract class BooruHandler {
       }
     }
     return fetched;
+  }
+
+  static const Set<int> _retryableStatusCodes = {HttpStatus.forbidden, HttpStatus.tooManyRequests, HttpStatus.serviceUnavailable};
+
+  /// Some sites refuse page loads when scrolling fast (403 / 429 / 503).
+  /// Instead of silently skipping that page, wait a moment and try once more (without another captcha screen).
+  Future<Response<dynamic>> _fetchSearchWithRetry(Uri uri, String tags, {required bool withCaptchaCheck}) async {
+    int? refusedWith;
+    try {
+      final response = await fetchSearch(uri, tags, withCaptchaCheck: withCaptchaCheck);
+      if (!_retryableStatusCodes.contains(response.statusCode)) return response;
+      refusedWith = response.statusCode;
+    } on DioException catch (e) {
+      if (!_retryableStatusCodes.contains(e.response?.statusCode)) rethrow;
+      refusedWith = e.response?.statusCode;
+    }
+    final delay = Duration(seconds: refusedWith == HttpStatus.tooManyRequests ? 5 : 3);
+    Logger.Inst().log(
+      'page refused ($refusedWith), retrying once in ${delay.inSeconds}s',
+      className,
+      'Search',
+      LogTypes.booruHandlerFetchFailed,
+    );
+    await Future.delayed(delay);
+    return fetchSearch(uri, tags, withCaptchaCheck: false);
   }
 
   Future<Response<dynamic>> fetchSearch(

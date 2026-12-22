@@ -36,7 +36,8 @@ class GelbooruAlikesHandler extends BooruHandler {
 
   String get originalBaseUrl => booru.baseURL!;
 
-  bool get isR34xxx => originalBaseUrl.contains('rule34.xxx');
+  // case-insensitive, a capitalised url wasn't detected and requests went to the captcha-protected host
+  bool get isR34xxx => originalBaseUrl.toLowerCase().contains('rule34.xxx');
 
   // because requests to default url are protected by a captcha
   String get baseURL => isR34xxx ? 'https://api.rule34.xxx' : originalBaseUrl;

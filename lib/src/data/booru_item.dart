@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -7,6 +8,7 @@ import 'package:get/get.dart';
 
 import 'package:lolisnatcher/src/data/note_item.dart';
 import 'package:lolisnatcher/src/data/tag.dart';
+import 'package:lolisnatcher/src/handlers/ai_tag_filter_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/utils/tools.dart';
 
@@ -111,8 +113,18 @@ class BooruItem extends Equatable {
   set previewAspectRatio(double? value) => _previewAspectRatio = _sanitizeAspectRatio(value);
   int? fileSize;
 
+  /// Tags predicted by the optional on-device AI tagger (name -> confidence), null if not scanned.
+  /// Kept apart from [tagsList] so the real tags are never altered.
+  Map<String, double>? aiScores;
+
+  /// What the optional CLIP model thinks the image looks like (normalised embedding), null if not scanned.
+  Float32List? aiClip;
+  Float32List? _cachedAiClip;
+
   List<Tag>? _cachedMetadataTags;
   int _cachedTagsMetadataVersion = -1;
+  Map<String, double>? _cachedAiScores;
+  int _cachedAiVersion = -1;
   bool _cachedIsHidden = false;
   bool _cachedIsMarked = false;
   bool _cachedIsSound = false;
@@ -144,15 +156,26 @@ class BooruItem extends Equatable {
 
   void _updateTagMetadata() {
     final settingsHandler = SettingsHandler.instance;
+    final aiFilter = AiTagFilter.instance;
     if (identical(_cachedMetadataTags, tagsList) &&
-        _cachedTagsMetadataVersion == settingsHandler.tagsFiltersMetadataVersion) {
+        _cachedTagsMetadataVersion == settingsHandler.tagsFiltersMetadataVersion &&
+        identical(_cachedAiScores, aiScores) &&
+        identical(_cachedAiClip, aiClip) &&
+        _cachedAiVersion == aiFilter.version) {
       return;
     }
 
     final cleanTags = settingsHandler.cleanTagsList(tagsList);
     _cachedMetadataTags = tagsList;
     _cachedTagsMetadataVersion = settingsHandler.tagsFiltersMetadataVersion;
-    _cachedIsHidden = settingsHandler.containsHidden(cleanTags);
+    _cachedAiScores = aiScores;
+    _cachedAiClip = aiClip;
+    _cachedAiVersion = aiFilter.version;
+    _cachedIsHidden =
+        settingsHandler.containsHidden(cleanTags) ||
+        aiFilter.isBlocked(aiScores) ||
+        aiFilter.isFlagged(this) ||
+        aiFilter.isClipBlocked(this);
     _cachedIsMarked = settingsHandler.containsMarked(cleanTags);
     _cachedIsSound = settingsHandler.containsSound(cleanTags);
     _cachedIsAI = settingsHandler.containsAI(cleanTags);
