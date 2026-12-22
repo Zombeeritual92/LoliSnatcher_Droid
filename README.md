@@ -33,10 +33,10 @@ Everything else is the original LoliSnatcher, and all credit for the app goes to
 - Use your own picture for the loading animation, or add a home screen icon with your own picture (Settings > Theme)
 - Keeps your place in a feed when Android closes the app in the background, instead of starting again from page 1
 
-**Optional AI filter (separate build)**
+**Optional AI filter (discontinued)**
 
-There is also an AI build. It can tag images that have missing or stripped tags and spot real photos or edits, then hide them using your filters.
-It works, but it was mostly made for testing. The models are a separate download from Hugging Face (about 360 MB for the tagger and
+Releases up to 1.1 also had an AI build. It can tag images that have missing or stripped tags and spot real photos or edits, then hide them
+using your filters. It works, but it was mostly made for testing, and it's no longer built or updated: 1.1 is the last AI release. The models are a separate download from Hugging Face (about 360 MB for the tagger and
 85 MB for the photo check), and scanning every image is heavy on battery and data. Scanning runs on the phone, and ONNX Runtime's
 built-in telemetry is switched off. The normal build contains no AI code at all.
 Models used: [wd-vit-tagger-v3](https://huggingface.co/SmilingWolf/wd-vit-tagger-v3) (Apache 2.0) and
@@ -55,12 +55,11 @@ Install Flutter (the version is pinned in `.fvmrc`), then:
 git clone https://github.com/Zombeeritual92/LoliSnatcher_Droid.git
 cd LoliSnatcher_Droid
 flutter pub get
-flutter build apk                            # normal build
-flutter build apk --dart-define=LS_AI=true   # with the optional AI filter
+flutter build apk
 ```
 
-Without your own signing key the APK is signed with the debug key. `scripts/build_wp.ps1` builds both versions as
-profile APKs into `build/wp/`. The original project's [BUILDING.md](.github/BUILDING.md) has more on the Flutter setup.
+Without your own signing key the APK is signed with the debug key. The old AI filter code is still in the repo
+(`--dart-define=LS_AI=true`), but it's unmaintained. The original project's [BUILDING.md](.github/BUILDING.md) has more on the Flutter setup.
 
 ## Contributing
 

@@ -5,8 +5,8 @@
 ### wp-1.1 (2026-12-22)
 
 - App version 2.5.3, versionCode 5221, based on LoliSnatcher 2.5.3
-- Commit: the one tagged `wp-1.1`
-- Files: `LoliSnatcherWP-1.1.apk` (normal), `LoliSnatcherWP-1.1-AI.apk` (AI filter, experimental)
+- Commit `b192059`
+- Files: `LoliSnatcherWP-1.1.apk` (normal), `LoliSnatcherWP-1.1-AI.apk` (AI filter, experimental, the last AI release)
 - SHA-256:
   - `53a6c84bcdfb881e6910e14e9f8c8295f5c6fa493a3341fa173d2371935a90cc` LoliSnatcherWP-1.1.apk
   - `cd7246f28f6d44f3b64bc717cbe9fec30a8c08e749b6efa768a477b9048fc697` LoliSnatcherWP-1.1-AI.apk
@@ -32,18 +32,14 @@
 1. `git switch live-wallpaper && git pull`, and make sure the working tree is clean
 2. Raise the version in `pubspec.yaml` (see "Versions" in [DEVELOPMENT.md](DEVELOPMENT.md)). The versionCode must be higher than the last release
 3. `dart analyze lib` reports no issues
-4. Build both release APKs with the real key (`android/key.properties` present):
-   ```
-   flutter build apk
-   flutter build apk --dart-define=LS_AI=true
-   ```
-   Both write to `build/app/outputs/flutter-apk/app-release.apk`, so copy or rename the first before building the second.
-5. `apksigner verify --print-certs` on both: the certificate must be `CN=LoliSnatcher WP` (SHA-256 in [DEVELOPMENT.md](DEVELOPMENT.md))
+4. Build the release APK with the real key (`android/key.properties` present): `flutter build apk`.
+   It writes to `build/app/outputs/flutter-apk/app-release.apk`. (No AI build since wp-1.1.)
+5. `apksigner verify --print-certs`: the certificate must be `CN=LoliSnatcher WP` (SHA-256 in [DEVELOPMENT.md](DEVELOPMENT.md))
 6. Install the normal APK over the previous release on a phone (`adb install -r`). Check that the data is kept, the app
    starts, and the live wallpaper shows and changes
-7. Name the files `LoliSnatcherWP-X.Y.apk` and `LoliSnatcherWP-X.Y-AI.apk`, and note their SHA-256
+7. Name the file `LoliSnatcherWP-X.Y.apk` and note its SHA-256
 8. Release notes: start with the unofficial-fork notice (report problems here, not to the LoliSnatcher developers),
    then what changed, the hashes and the signing certificate. Don't name specific sites
-9. `gh release create wp-X.Y <both apks> --target live-wallpaper --title "LoliSnatcher WP X.Y" --notes-file notes.md`
-   (uploading ~190 MB takes a few minutes)
+9. `gh release create wp-X.Y LoliSnatcherWP-X.Y.apk --target <full commit hash> --title "LoliSnatcher WP X.Y" --notes-file notes.md`
+   (`--target` needs the full 40-character hash or a branch name)
 10. Add the release to the version table in [DEVELOPMENT.md](DEVELOPMENT.md) and to the history above, then commit and push

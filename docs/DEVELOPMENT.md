@@ -17,7 +17,7 @@ at them: support goes to this repo's Issues.
 | Release | App version (`pubspec.yaml`) | versionCode | Based on | Commit | Date |
 |---|---|---|---|---|---|
 | wp-1.0 | 2.5.3 | 5220 | LoliSnatcher 2.5.3 | 2e7fbcb | 2026-12-22 |
-| wp-1.1 | 2.5.3 | 5221 | LoliSnatcher 2.5.3 | tag `wp-1.1` | 2026-12-22 |
+| wp-1.1 | 2.5.3 | 5221 | LoliSnatcher 2.5.3 | b192059 | 2026-12-22 |
 
 The app version is inherited from the original project, and the fork's own version is the release tag (`wp-X.Y`).
 Android only installs an update if its versionCode (the number after `+` in `pubspec.yaml`) is higher than the installed
@@ -29,6 +29,9 @@ one, so every release must raise it:
 Add every release to the table above, and to the "Version history" in [RELEASES.md](RELEASES.md).
 
 ## Builds
+
+**Only the normal build is released.** The AI build was discontinued after wp-1.1 (the maintainer's decision): don't
+build or publish it, and don't spend time on the AI code unless asked. The code stays in the repo, unmaintained.
 
 Two variants from one codebase, switched by a dart-define:
 
