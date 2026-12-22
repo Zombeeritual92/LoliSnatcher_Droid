@@ -33,16 +33,10 @@ class LanguageSettingsPage extends StatelessWidget {
           children: [
             LanguageDropdown(openSelectorOnStart: openSelectorOnStart),
             const SizedBox(height: 24),
-            SettingsButton(name: context.loc.settings.language.helpUsTranslate),
-            SettingsButton(
-              name: context.loc.settings.language.visitForDetails,
-              useHtml: true,
-              trailingIcon: const Icon(Icons.exit_to_app),
-            ),
-            const SizedBox(height: 12),
+            // unofficial fork: translations come from the original project, don't send people to its translators
             const Padding(
-              padding: EdgeInsets.all(8),
-              child: POEditorProgressWidget(),
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text('Translations come from the original LoliSnatcher project. Parts added by this fork are English only.'),
             ),
           ],
         ),

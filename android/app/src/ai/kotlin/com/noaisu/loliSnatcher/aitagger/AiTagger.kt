@@ -23,6 +23,19 @@ import java.nio.ByteOrder
 import java.util.concurrent.Executors
 import kotlin.math.max
 
+@Volatile private var telemetryOff = false
+
+/** Shared ONNX Runtime environment, with its telemetry turned off before first use. */
+internal fun ortEnvironment(): OrtEnvironment {
+    val env = OrtEnvironment.getEnvironment()
+    if (!telemetryOff) {
+        runCatching { env.setTelemetry(false) }
+            .onFailure { Log.w("AiTagger", "could not disable ONNX Runtime telemetry", it) }
+        telemetryOff = true
+    }
+    return env
+}
+
 /**
  * Optional on-device image tagger (WD ViT tagger v3, Apache-2.0, by SmilingWolf).
  *
@@ -218,7 +231,7 @@ object AiTagger {
         if (!isDownloaded(context)) throw IllegalStateException("AI tagger model is not downloaded")
         val started = System.currentTimeMillis()
         if (labels.isEmpty()) loadLabels(context)
-        val environment = env ?: OrtEnvironment.getEnvironment().also { env = it }
+        val environment = env ?: ortEnvironment().also { env = it }
         val options = OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(4)
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)

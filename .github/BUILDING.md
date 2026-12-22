@@ -1,6 +1,6 @@
-# Building LoliSnatcher from Source
+# Building LoliSnatcher WP from Source
 
-This guide covers how to build LoliSnatcher locally for development and testing.
+This guide covers how to build this fork locally. For the quick version, see the Building section of the README.
 
 ## Prerequisites
 
@@ -23,7 +23,7 @@ See `pubspec.yaml` for currently used Dart SDK version
 
 ```bash
 # Clone the repository
-git clone https://github.com/NO-ob/LoliSnatcher_Droid.git
+git clone https://github.com/Zombeeritual92/LoliSnatcher_Droid.git
 cd LoliSnatcher_Droid
 
 # Install dependencies
@@ -78,4 +78,4 @@ dart run build_runner build
 
 - [Flutter Documentation](https://docs.flutter.dev/)
 - [Dart Documentation](https://dart.dev/guides)
-- [Our Discord](https://discord.gg/yD47ANdEXW) for help
+- [This fork's issues](https://github.com/Zombeeritual92/LoliSnatcher_Droid/issues) for help with this fork

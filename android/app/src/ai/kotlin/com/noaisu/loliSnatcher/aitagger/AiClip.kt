@@ -169,7 +169,7 @@ object AiClip {
             setIntraOpNumThreads(2)
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
         }
-        val s = OrtEnvironment.getEnvironment().createSession(modelFile(context).absolutePath, options)
+        val s = ortEnvironment().createSession(modelFile(context).absolutePath, options)
         session = s
         Log.i(TAG, "Model loaded in ${System.currentTimeMillis() - started} ms")
         return s
@@ -184,7 +184,7 @@ object AiClip {
         val s = ensureSession(context)
         val started = System.currentTimeMillis()
         val input = preprocess(bytes)
-        val vec = OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), input, longArrayOf(1, 3, SIZE.toLong(), SIZE.toLong()))
+        val vec = OnnxTensor.createTensor(ortEnvironment(), input, longArrayOf(1, 3, SIZE.toLong(), SIZE.toLong()))
             .use { tensor ->
                 s.run(mapOf("pixel_values" to tensor)).use { output ->
                     @Suppress("UNCHECKED_CAST")

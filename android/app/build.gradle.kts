@@ -74,6 +74,11 @@ android {
         getByName("main") {
             java.srcDirs("src/main/kotlin", if (withAi) "src/ai/kotlin" else "src/lite/kotlin")
         }
+        // release uses the same label and icon as profile, so it can't be mistaken for the official app
+        getByName("release") {
+            manifest.srcFile("src/profile/AndroidManifest.xml")
+            res.srcDirs("src/profile/res")
+        }
     }
 
     defaultConfig {
@@ -98,9 +103,16 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // separate app id: installs next to the official LoliSnatcher instead of clashing with it
+            applicationIdSuffix = ".wallpaper"
+            signingConfig = if (keystoreProperties["storeFile"] != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
+            proguardFiles("proguard-rules.pro")
         }
 
         debug {
