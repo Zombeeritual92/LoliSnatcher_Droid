@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="android/app/src/profile/res/mipmap-xxxhdpi/ic_launcher.png" width="128" height="128" alt="LoliSnatcher WP icon">
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="128" height="128" alt="LoliSnatcher WP icon">
   <h1>LoliSnatcher WP</h1>
   <p><em>An unofficial fork of <a href="https://github.com/NO-ob/LoliSnatcher_Droid">LoliSnatcher</a> with a live wallpaper and a few extras</em></p>
 
@@ -30,7 +30,8 @@ Everything else is the original LoliSnatcher, and all credit for the app goes to
 - Booru URLs are matched regardless of capitalisation, which fixes a case where every page load got a 403
 - API keys, user IDs and cookies are masked in the app's log files
 - The Discord button, contact email and update check are removed, and the app's support links point to this fork
-- Lucoa loading animation and launcher icon
+- Use your own picture for the loading animation, or add a home screen icon with your own picture (Settings > Theme)
+- Keeps your place in a feed when Android closes the app in the background, instead of starting again from page 1
 
 **Optional AI filter (separate build)**
 

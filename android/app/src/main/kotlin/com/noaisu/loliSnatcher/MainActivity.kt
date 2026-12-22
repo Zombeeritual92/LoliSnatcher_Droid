@@ -247,6 +247,14 @@ class MainActivity: FlutterFragmentActivity() {
                         methodResult = result
                         requestImageAccess()
                     }
+                    "pinHomeShortcut" -> {
+                        val bytes = call.argument<ByteArray>("bytes")
+                        if (bytes != null) {
+                            result.success(HomeShortcut.pin(this, bytes))
+                        } else {
+                            result.error("INVALID_ARGUMENT", "bytes is null", null)
+                        }
+                    }
                     "getFileBytes" -> {
                         val uri = call.argument<String>("uri")
                         if (uri != null) {

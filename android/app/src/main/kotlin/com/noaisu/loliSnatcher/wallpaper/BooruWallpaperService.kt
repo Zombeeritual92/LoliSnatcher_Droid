@@ -102,6 +102,7 @@ class BooruWallpaperService : WallpaperService() {
             super.onCreate(surfaceHolder)
             setOffsetNotificationsEnabled(true)
             config = WallpaperRepository.getConfig(ctx)
+            computedColors = loadColors()
             WallpaperRepository.addListener(ctx, this)
             // redraw without the discreet blur as soon as the phone is unlocked
             val receiver = object : BroadcastReceiver() {
@@ -297,6 +298,24 @@ class BooruWallpaperService : WallpaperService() {
             return Frame(image, background, locked)
         }
 
+        private fun colorPrefs() = ctx.getSharedPreferences("ls_wallpaper_colors", Context.MODE_PRIVATE)
+
+        private fun saveColors(colors: WallpaperColors) {
+            colorPrefs().edit()
+                .putInt("primary", colors.primaryColor.toArgb())
+                .putInt("secondary", colors.secondaryColor?.toArgb() ?: 0)
+                .putInt("tertiary", colors.tertiaryColor?.toArgb() ?: 0)
+                .apply()
+        }
+
+        private fun loadColors(): Any? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return null
+            val prefs = colorPrefs()
+            if (!prefs.contains("primary")) return null
+            fun color(key: String): Color? = prefs.getInt(key, 0).takeIf { it != 0 }?.let { Color.valueOf(it) }
+            return WallpaperColors(Color.valueOf(prefs.getInt("primary", 0)), color("secondary"), color("tertiary"))
+        }
+
         private fun computeColors(bitmap: Bitmap): Any? {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return null
             return try {
@@ -325,8 +344,12 @@ class BooruWallpaperService : WallpaperService() {
             }
             rawBitmap = raw
             currentFrame = frame
-            computedColors = colors
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 && colors != null) {
+            // Report colours only once and then keep them. When the phone takes its system colours
+            // from the wallpaper, every colour change makes Android rebuild the theme and restart the
+            // screens of all open apps (this app too, which then lost the user's place in the feed).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 && colors != null && computedColors == null) {
+                computedColors = colors
+                saveColors(colors as WallpaperColors)
                 notifyColorsChanged()
             }
             scheduleRotation()

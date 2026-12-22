@@ -226,6 +226,9 @@ abstract class BooruHandler {
       if (e is DioException) {
         errorString = e.response?.statusCode != null
             ? '${e.response?.statusCode} - ${e.response?.statusMessage ?? DioNetwork.badResponseExceptionMessage(e.response?.statusCode)}'
+            // dio's own text for these is confusing ("took longer than 0:00:00.000000")
+            : _isConnectionProblem(e)
+            ? _connectionProblemMessage(e)
             : (e.message ?? e.toString());
 
         // TODO move error handling to separate function and allow per booru changes?
@@ -248,21 +251,47 @@ abstract class BooruHandler {
 
   static const Set<int> _retryableStatusCodes = {HttpStatus.forbidden, HttpStatus.tooManyRequests, HttpStatus.serviceUnavailable};
 
-  /// Some sites refuse page loads when scrolling fast (403 / 429 / 503).
-  /// Instead of silently skipping that page, wait a moment and try once more (without another captcha screen).
+  /// Timeouts, resets and other failures where no answer came back from the site.
+  static bool _isConnectionProblem(DioException e) {
+    if (e.response != null) return false;
+    return switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.connectionError => true,
+      DioExceptionType.unknown => e.error is SocketException || e.error is HttpException,
+      _ => false,
+    };
+  }
+
+  static String _connectionProblemMessage(DioException e) {
+    final bool timedOut =
+        e.type != DioExceptionType.connectionError && !'${e.error}'.toLowerCase().contains('reset');
+    final String what = timedOut ? 'timed out' : 'was dropped';
+    return 'Could not reach ${e.requestOptions.uri.host}, the connection $what. Check your internet connection and tap retry.';
+  }
+
+  /// Some sites refuse page loads when scrolling fast (403 / 429 / 503), and on a shaky connection a page
+  /// load can time out or get reset. Instead of stopping there, wait a moment and try once more
+  /// (without another captcha screen).
   Future<Response<dynamic>> _fetchSearchWithRetry(Uri uri, String tags, {required bool withCaptchaCheck}) async {
-    int? refusedWith;
+    Object? refusedWith;
     try {
       final response = await fetchSearch(uri, tags, withCaptchaCheck: withCaptchaCheck);
       if (!_retryableStatusCodes.contains(response.statusCode)) return response;
       refusedWith = response.statusCode;
     } on DioException catch (e) {
-      if (!_retryableStatusCodes.contains(e.response?.statusCode)) rethrow;
-      refusedWith = e.response?.statusCode;
+      if (_isConnectionProblem(e)) {
+        refusedWith = e.type.name;
+      } else if (_retryableStatusCodes.contains(e.response?.statusCode)) {
+        refusedWith = e.response?.statusCode;
+      } else {
+        rethrow;
+      }
     }
     final delay = Duration(seconds: refusedWith == HttpStatus.tooManyRequests ? 5 : 3);
     Logger.Inst().log(
-      'page refused ($refusedWith), retrying once in ${delay.inSeconds}s',
+      'page failed ($refusedWith), retrying once in ${delay.inSeconds}s',
       className,
       'Search',
       LogTypes.booruHandlerFetchFailed,

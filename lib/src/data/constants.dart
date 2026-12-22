@@ -57,15 +57,25 @@ class Constants {
   // TODO don't forget to update on every new release
   static const UpdateInfo updateInfo = UpdateInfo(
     versionName: '2.5.3',
-    buildNumber: 5220,
-    title: '2.5.3 - Languages and fixes',
-    isInStore: true,
+    buildNumber: 5221,
+    title: 'LoliSnatcher WP 1.1',
+    isInStore: false,
     isImportant: false,
     storePackage: 'com.noaisu.play.losn',
-    githubURL: 'https://github.com/NO-ob/LoliSnatcher_Droid/releases/latest',
+    // the "what's new" screen links here, keep it on this fork
+    githubURL: '$githubURL/releases/latest',
     // TODO add separate changelog for store version, where we won't mention any of the boorus
     changelog: '''
 $forkNotice
+
+[LoliSnatcher WP 1.1]:
+- Your place in a feed is kept when Android closes the app in the background, instead of starting again from page 1
+- The live wallpaper no longer restarts open apps when the system colours follow the wallpaper
+- A page that times out or loses its connection is retried once, with a clearer message if it still fails
+- Use your own picture for the loading animation, or add a home screen icon with your own picture (Settings > Theme)
+- Back to the original icon and loading animation
+
+-------------------
 
 Below is the changelog of the LoliSnatcher version this fork is based on.
 

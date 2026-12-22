@@ -1,7 +1,9 @@
-import 'package:flutter/foundation.dart';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'package:lolisnatcher/src/data/booru_item.dart';
+import 'package:lolisnatcher/src/handlers/custom_look_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/utils/tools.dart';
 import 'package:lolisnatcher/src/widgets/common/animated_progress_indicator.dart';
@@ -346,10 +348,22 @@ class _MediaLoadingState extends State<MediaLoading> {
     } else {
       if (settingsHandler.loadingGif) {
         children = [
-          // Lucoa for the LoliSnatcher WP (debug / profile) builds, Kanna for release - matches the launcher icon
-          const Center(
-            child: Image(
-              image: AssetImage(kReleaseMode ? 'assets/images/loading.gif' : 'assets/images/loading_lucoa.gif'),
+          // the user's own picture if they set one (Settings > Theme), otherwise the default one
+          Center(
+            child: ValueListenableBuilder<String?>(
+              valueListenable: CustomLookHandler.instance.loadingImagePath,
+              builder: (context, customPath, _) {
+                if (customPath != null) {
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 240, maxHeight: 240),
+                    child: Image.file(
+                      File(customPath),
+                      errorBuilder: (_, _, _) => const Image(image: AssetImage('assets/images/loading.gif')),
+                    ),
+                  );
+                }
+                return const Image(image: AssetImage('assets/images/loading.gif'));
+              },
             ),
           ),
           const SizedBox(height: 30),

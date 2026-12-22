@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -663,13 +662,8 @@ class _GalleryPageState extends State<GalleryPage> {
                     loadingGif = newValue;
                   });
                 },
-                // LoliSnatcher WP (debug / profile) builds show Lucoa instead, see media_loading.dart
-                title: kReleaseMode
-                    ? context.loc.settings.viewer.kannaLoadingGif
-                    : context.loc.settings.viewer.kannaLoadingGif
-                          .replaceAll('Kanna', 'Lucoa')
-                          .replaceAll('カンナ', 'ルコア')
-                          .replaceAll('康娜', '露科亚'),
+                title: context.loc.settings.viewer.kannaLoadingGif,
+                subtitle: const Text('Your own picture can be set in Settings > Theme'),
               ),
             ],
           ),

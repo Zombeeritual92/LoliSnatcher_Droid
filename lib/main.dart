@@ -19,6 +19,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/data/theme_item.dart';
+import 'package:lolisnatcher/src/handlers/custom_look_handler.dart';
 import 'package:lolisnatcher/src/handlers/local_auth_handler.dart';
 import 'package:lolisnatcher/src/handlers/navigation_handler.dart';
 import 'package:lolisnatcher/src/handlers/notify_handler.dart';
@@ -28,6 +29,7 @@ import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/data/settings/settings_enum.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
+import 'package:lolisnatcher/src/handlers/tab_snapshot_handler.dart';
 import 'package:lolisnatcher/src/handlers/tag_handler.dart';
 import 'package:lolisnatcher/src/handlers/theme_handler.dart';
 import 'package:lolisnatcher/src/handlers/viewer_handler.dart';
@@ -124,6 +126,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     });
 
     settingsHandler.isDebug.addListener(devOverlayListener);
+    unawaited(CustomLookHandler.instance.init());
   }
 
   void registerGlobalOverlay(BuildContext context) {
@@ -551,10 +554,19 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     switch (state) {
-      case AppLifecycleState.detached:
       case AppLifecycleState.hidden:
-      case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
+        // record time when user left the app
+        localAuthHandler.onLeave();
+        // Android may close the app while it's in the background, keep the loaded posts so the
+        // user comes back to the same spot instead of page 1
+        if (searchHandler.canBackup.value) {
+          unawaited(searchHandler.backupTabs());
+          unawaited(TabSnapshotHandler.instance.save(searchHandler.tabs));
+        }
+        break;
+      case AppLifecycleState.detached:
+      case AppLifecycleState.inactive:
         // record time when user left the app
         localAuthHandler.onLeave();
         break;

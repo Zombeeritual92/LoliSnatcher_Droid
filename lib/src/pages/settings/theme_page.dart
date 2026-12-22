@@ -13,11 +13,13 @@ import 'package:lolisnatcher/src/widgets/common/ok_button.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:lolisnatcher/src/data/theme_item.dart';
+import 'package:lolisnatcher/src/handlers/custom_look_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/services/image_writer.dart';
 import 'package:lolisnatcher/src/utils/debouncer.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
+import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
 
 extension ThemeModeExt on ThemeMode {
@@ -522,6 +524,59 @@ class _ThemePageState extends State<ThemePage> {
                     setState(() {});
                   },
                 ),
+              const SettingsButton(name: '', enabled: false),
+              // fork: the user's own pictures instead of the bundled artwork
+              ValueListenableBuilder<String?>(
+                valueListenable: CustomLookHandler.instance.loadingImagePath,
+                builder: (context, customPath, _) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SettingsButton(
+                        name: 'Set your own loading image',
+                        subtitle: Text(
+                          customPath == null
+                              ? 'A picture or gif shown while posts load (needs the loading gif option in Viewer settings)'
+                              : 'Using your own picture',
+                        ),
+                        icon: const Icon(Icons.hourglass_top),
+                        action: () async {
+                          await CustomLookHandler.instance.pickLoadingImage();
+                        },
+                      ),
+                      if (customPath != null)
+                        SettingsButton(
+                          name: 'Use the default loading image',
+                          icon: const Icon(Icons.delete_forever),
+                          action: CustomLookHandler.instance.resetLoadingImage,
+                        ),
+                    ],
+                  );
+                },
+              ),
+              SettingsButton(
+                name: 'Add a home screen icon with your own picture',
+                subtitle: const Text(
+                  "Android doesn't let apps swap their own icon for any picture, so this adds a home screen shortcut instead. You can remove the normal icon from your home screen afterwards.",
+                ),
+                icon: const Icon(Icons.add_to_home_screen),
+                action: () async {
+                  final result = await CustomLookHandler.instance.pinHomeScreenIcon();
+                  final String? message = switch (result) {
+                    PinShortcutResult.ok => null,
+                    PinShortcutResult.cancelled => null,
+                    PinShortcutResult.badImage => 'That picture could not be read',
+                    PinShortcutResult.unsupported => 'Your home screen app does not allow adding shortcuts',
+                  };
+                  if (message != null) {
+                    FlashElements.showSnackbar(
+                      title: Text(message),
+                      sideColor: Colors.yellow,
+                      leadingIcon: Icons.warning_amber,
+                    );
+                  }
+                },
+              ),
             ],
           ),
         ),

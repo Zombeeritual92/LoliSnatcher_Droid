@@ -21,6 +21,7 @@ import 'package:lolisnatcher/src/handlers/navigation_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
+import 'package:lolisnatcher/src/handlers/tab_snapshot_handler.dart';
 import 'package:lolisnatcher/src/utils/logger.dart';
 import 'package:lolisnatcher/src/utils/content_policy.dart';
 import 'package:lolisnatcher/src/utils/ordered_selection_index.dart';
@@ -901,10 +902,12 @@ class SearchHandler {
     final List<TabBackup> brokenItems = [];
     int newSelectedIndex = 0;
     final List<TabBackup> tabBackups = result != null ? await compute(TabBackup.fromJsonList, result) : [];
-    for (final tabBackup in tabBackups) {
+    for (final (backupIndex, tabBackup) in tabBackups.indexed) {
       try {
         final newTab = parseTabFromBackup(tabBackup);
         if (newTab.selectedBooru.value.name != null) {
+          // put back the posts loaded before the app was closed in the background
+          TabSnapshotHandler.instance.applyTo(newTab, backupIndex);
           restoredTabs.add(newTab);
         } else {
           foundBrokenItems = true;
@@ -978,9 +981,10 @@ class SearchHandler {
           ? defaultBooru.defTags!
           : settingsHandler.defTags;
       if (defaultBooru.type != null) {
-        tabs.add(
-          SearchTab(defaultBooru, null, defaultText),
-        );
+        final defaultTab = SearchTab(defaultBooru, null, defaultText);
+        // a single default tab isn't saved in the tab list, but its posts may still be in the snapshot
+        TabSnapshotHandler.instance.applyTo(defaultTab, 0);
+        tabs.add(defaultTab);
         changeTabIndex(0);
       }
       searchTextController.text = defaultText;
@@ -1135,6 +1139,7 @@ class SearchHandler {
   Future<void> restoreTabs() async {
     // TODO restoring database from the backup may have corrupted tab data when there are a lot of tabs?
     final settingsHandler = SettingsHandler.instance;
+    await TabSnapshotHandler.instance.load();
     try {
       final String? result = await settingsHandler.dbHandler.getTabRestore();
       if (result == null || result.startsWith('[')) {
@@ -1167,6 +1172,8 @@ class SearchHandler {
       }
       searchTextController.text = defaultText;
     }
+
+    TabSnapshotHandler.instance.done();
 
     // allow backup only after restoring to avoid long operations (i.e. database fixes) delaying restore and therefore causing backup to run before tabs were restored
     canBackup.value = true;

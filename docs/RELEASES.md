@@ -2,6 +2,19 @@
 
 ## Version history
 
+### wp-1.1 (2026-12-22)
+
+- App version 2.5.3, versionCode 5221, based on LoliSnatcher 2.5.3
+- Commit: the one tagged `wp-1.1`
+- Files: `LoliSnatcherWP-1.1.apk` (normal), `LoliSnatcherWP-1.1-AI.apk` (AI filter, experimental)
+- SHA-256:
+  - `53a6c84bcdfb881e6910e14e9f8c8295f5c6fa493a3341fa173d2371935a90cc` LoliSnatcherWP-1.1.apk
+  - `cd7246f28f6d44f3b64bc717cbe9fec30a8c08e749b6efa768a477b9048fc697` LoliSnatcherWP-1.1-AI.apk
+- Keeps the feed position when Android closes the app, wallpaper no longer restarts open apps (colours reported
+  once), retry on timeouts and dropped connections, own loading image / home screen icon, back to the original
+  Kanna icon and loading gif, "what's new" link points to this fork
+- The next release must use versionCode 5222 or higher
+
 ### wp-1.0 (2026-12-22)
 
 - App version 2.5.3, versionCode 5220, based on LoliSnatcher 2.5.3

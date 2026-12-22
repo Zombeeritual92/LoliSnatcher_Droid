@@ -17,6 +17,7 @@ at them: support goes to this repo's Issues.
 | Release | App version (`pubspec.yaml`) | versionCode | Based on | Commit | Date |
 |---|---|---|---|---|---|
 | wp-1.0 | 2.5.3 | 5220 | LoliSnatcher 2.5.3 | 2e7fbcb | 2026-12-22 |
+| wp-1.1 | 2.5.3 | 5221 | LoliSnatcher 2.5.3 | tag `wp-1.1` | 2026-12-22 |
 
 The app version is inherited from the original project, and the fork's own version is the release tag (`wp-X.Y`).
 Android only installs an update if its versionCode (the number after `+` in `pubspec.yaml`) is higher than the installed
@@ -41,7 +42,9 @@ Two variants from one codebase, switched by a dart-define:
 - `android/app/build.gradle.kts` reads `LS_AI` (`withAi`) to pick the source dir, the ONNX dependency and the label.
 - Normal is the default, and it must never need AI code. Keep the AI parts optional.
 - Every build type (debug, profile, release) uses app id `com.noaisu.loliSnatcher.wallpaper`, so it sits next to the
-  official app. Release builds take their manifest and icon from `src/profile/`.
+  official app. Release builds take their manifest (label) from `src/profile/`.
+  The icon and loading gif are upstream's Kanna art (the artist allowed LoliSnatcher to use them); users can set
+  their own in Settings > Theme. Don't add other character art to the repo.
 - `scripts/build_wp.ps1` builds both variants as profile APKs into `build/wp/`. Profile builds are optimised but still
   debuggable (`run-as` works), which is handy for testing on a phone. Release builds are not debuggable.
 - Check code with `dart analyze lib` (it should report no issues).
@@ -68,6 +71,8 @@ Two variants from one codebase, switched by a dart-define:
 | Log masking | `_maskSecrets` in `lib/src/utils/logger.dart` |
 | Fork links / no upstream contact | `Constants.githubURL`, `forkNotice`, `upstreamURL` in `constants.dart`; `about_page.dart`; `settings_page.dart` (no Discord button, "check for updates" opens Releases); automatic update check removed in `settings_handler.dart`; `language_page.dart` |
 | CLIP prompt embeddings | `assets/ai/clip_prompts.json`, rebuilt with `scripts/clip_prompts.py` |
+| Keep scroll place after the app is closed in the background | `lib/src/handlers/tab_snapshot_handler.dart` (saved on hide/pause in `main.dart`, applied in `restoreTabsNew` in `search_handler.dart`) |
+| Own loading image / home screen icon | `lib/src/handlers/custom_look_handler.dart`, buttons in `theme_page.dart`, `media_loading.dart`, `android/.../HomeShortcut.kt` (`pinHomeShortcut` in `MainActivity.kt`) |
 
 Things that are easy to miss:
 
@@ -77,6 +82,13 @@ Things that are easy to miss:
   `setTelemetry(false)`. Check both again after any ONNX Runtime upgrade.
 - `android/app/proguard-rules.pro` keeps `ai.onnxruntime.**`, because R8 would otherwise break its JNI lookups in release builds.
 - Strings added by the fork are English only, not in the slang i18n files.
+- The live wallpaper reports its colours once and keeps them (`saveColors` / `loadColors` in `BooruWallpaperService.kt`).
+  When the phone's system colours follow the wallpaper, every colour change makes Android rebuild the theme and
+  restart all open apps, which used to send this app back to page 1. Don't call `notifyColorsChanged()` per image.
+- Tab snapshots are skipped for merged tabs, favourites, downloads, Hydrus and handlers with their own paging state
+  (`canSnapshot`). They expire after 24 hours. Posts that moved to a later page because of new uploads are
+  dropped by the duplicate check in `filterFetched`, so nothing is skipped when loading continues.
+- Android can't change an app's launcher icon to an arbitrary picture; the "own icon" option pins a home screen shortcut.
 
 ## Merging upstream updates
 
