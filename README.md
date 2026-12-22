@@ -66,6 +66,9 @@ profile APKs into `build/wp/`. The original project's [BUILDING.md](.github/BUIL
 Bug reports and pull requests for the fork's features are welcome here. If something is also broken in the official
 app, it's not caused by this fork, and the original project is the right place for it.
 
+Before working on the code, read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (how the fork is put together, versions,
+signing, merging upstream) and [docs/RELEASES.md](docs/RELEASES.md) (version history and release checklist).
+
 ## Credits
 
 - [LoliSnatcher](https://github.com/NO-ob/LoliSnatcher_Droid) by NO-ob and NANI-SORE, which this fork is built on
